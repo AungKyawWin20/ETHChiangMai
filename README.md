@@ -14,29 +14,41 @@
 
 ## The Problem (Myanmar Internet Censorship)
 
-People in Myanmar face **extreme internet censorship** alongside **surveilled, slow fiat payment rails**. Buying VPN access through Telegram typically requires transferring local currency with coded payment notes, sending a screenshot, and waiting up to 6 hours for manual approval—forcing buyers to blindly trust an anonymous operator while leaving payment trails exposed.
+People in Myanmar face **extreme internet censorship** alongside **surveilled, slow fiat payment rails**. Buying VPN access through Telegram typically requires transferring local currency with coded payment notes, sending a screenshot, and waiting hours for manual approval—forcing buyers to blindly trust an anonymous operator while leaving payment trails exposed.
 
-## Our Solution
+##  Solution
 
-An **automated on-chain escrow + real Kleros V2 dispute rail** connected to a live datacenter `3x-ui` VPN server:
+An **automated on-chain escrow + real Kleros V2 dispute rail** connected to a live datacenter VPN server:
 
-1. **PayFi & RWA (Programmable Payment-to-Infrastructure):** Payments lock in `ProxyEscrow.sol` for a **24-hour challenge window** with zero bank screenshots. As soon as `OrderCreated` confirms, `escrow_listener.py` auto-provisions real `3x-ui` VPN access in ~5 seconds.
-2. **Real Kleros V2 Arbitration (`IArbitrableV2`):** If a user runs `/dispute <order_id> <reason>`, the bot's **automated Watchdog Evidence Collector** gathers objective `3x-ui` server health & `usedTraffic` bytes (no private IPs or secrets), **creates a real dispute on `KlerosCore`** (General Court #1, 3 jurors), and posts structured evidence to Kleros `EvidenceModule`. Kleros's ruling callback (`rule(disputeID, ruling)`) literally decides whether funds refund to the buyer (`1`) or release to the operator (`2`).
+1. **PayFi & RWA (Programmable Payment-to-Infrastructure):** Payments lock in `ProxyEscrow.sol` for a **24-hour challenge window** with zero bank screenshots. As soon as `OrderCreated` confirms, `escrow_listener.py` auto-provisions real VPN access in ~5 seconds.
+2. **Real Kleros V2 Arbitration (`IArbitrableV2`):** If a user runs `/dispute <order_id> <reason>`, the bot's **automated Watchdog Evidence Collector** gathers objective server health & `usedTraffic` bytes (no private IPs or secrets), **creates a real dispute on `KlerosCore`** (General Court #1, 3 jurors), and posts structured evidence to Kleros `EvidenceModule`. Kleros's ruling callback (`rule(disputeID, ruling)`) literally decides whether funds refund to the buyer (`1`) or release to the operator (`2`).
 3. **Zero-Fee Happy Path:** Buyers who receive working access call `buyerConfirm(orderId)` (or let the 24-hour window expire via `claimAfterTimeout`) to release funds to the operator with `$0` Kleros fees. Operators can also call `operatorRefund(orderId)` voluntarily at any time, and **cannot** unilaterally release disputed funds.
+4. **Parallel Web Portal (`/` & `/checkout`):** Alongside the Telegram bot, PhantomLink runs a web portal (`portal_server.py`) offering both an instant **Free 5 GB Community Tier** (no wallet or signup required) and **direct browser-based escrow ordering & confirmation** via MetaMask at `/checkout`.
 
 ```mermaid
 flowchart LR
-    U[User in Myanmar] -->|1. Pick plan| B[Telegram Bot]
-    B -->|2. 1-Click Checkout URL| C[MetaMask Checkout Page]
-    C -->|3. createOrderForTelegram| S["ProxyEscrow.sol (IArbitrableV2)"]
+    U[User in Myanmar] -->|1a. Pick plan| B[Telegram Bot]
+    U -->|1b. Open web portal| W["PhantomLink Web Portal (/)"]
+    W -->|Free 5 GB · 7d · 100/mo| X["Datacenter 3x-ui Server"]
+    W -->|Upgrade / direct order| C["MetaMask Checkout (/checkout)"]
+    B -->|2. 1-Click Checkout URL| C
+    C -->|3. createOrder / createOrderForTelegram| S["ProxyEscrow.sol (IArbitrableV2)"]
     S -->|4. OrderCreated event| L[escrow_listener.py]
-    L -->|5. Auto-provision| X["Datacenter 3x-ui Server"]
+    L -->|5. Auto-provision| X
     L -->|6. Sub URL + QR + Arbiscan link| U
     U -->|7. /dispute order_id reason| B
     B -->|8. Watchdog health + usedTraffic| X
     B -->|9. raiseDispute + createDispute| K["Kleros V2 KlerosCore & EvidenceModule"]
     K -->|10. rule callback: refund or release| S
 ```
+
+## PhantomLink Web Portal (`/` & `/checkout`)
+
+Running in parallel with the Telegram bot from the same `3x-ui` backend, the web portal makes access immediate whether or not a user starts in Telegram or even has a crypto wallet:
+
+- **Free 5 GB Community Tier (`/`):** Anyone can claim a **5 GB · 7-day · 1-device** VPN key with no signup, no wallet, and no bank screenshots. The portal enforces a **100 keys/month** global pool (`500 GB/month` cap) with a live quota meter, a stateless signed math human check, and salted monthly SHA-256 IP hashing (no raw IPs stored). Keys return immediately with a 1-click **Copy Link** button and **QR code** ready for Happ, v2rayNG, or Hiddify.
+- **Direct Paid Web Ordering (`/checkout`):** Ordering is also available directly on the website for all 9 plans. The page auto-switches (or adds) **Arbitrum Sepolia (`421614`)** in MetaMask, auto-populates the deployed `ProxyEscrow` and operator addresses from `/api/quota`, supports both `createOrderForTelegram` (auto-delivered to Telegram) and standalone `createOrder` (claimable anytime via `/claim <order_id>` or `/link <tx_hash>`), and includes a **Confirm VPN Works (`buyerConfirm`)** panel for instant `$0` Kleros-fee settlement.
+- **Parallel Telegram Experience:** Seamless handoff to [`@jarvis_01201_bot`](https://t.me/jarvis_01201_bot) (*"Get More Data Plans via Telegram"*) for English/Burmese plan selection, `/myorders`, `/claim`, `/link`, and `/dispute`.
 
 ## Pre-Hackathon vs. Built During ETHChiangmai 2026
 
@@ -49,14 +61,6 @@ flowchart LR
 | `bot_escrow_handlers.py` (`/claim`, `/link`, `/dispute`, `/resolve`, `/myorders`, automated watchdog evidence) | **Built during ETHChiangmai 2026** |
 | `checkout/index.html` (1-click MetaMask escrow payment & `buyerConfirm` UI) | **Built during ETHChiangmai 2026** |
 | `portal_server.py` & `free_portal/` (**PhantomLink** free 5 GB · 7-day · 100 keys/month portal with live quota, QR code, and human check) | **Built during ETHChiangmai 2026** |
-
-## 3-Minute Live Demo Script
-
-1. **0:00–0:35 — Problem & Mission:** People in Myanmar face heavy internet censorship plus monitored local bank screenshot flows with hours of wait time and zero buyer protection.
-2. **0:35–1:25 — PayFi Auto-Provisioning:** Select a plan in Telegram → click **Pay into Escrow** in `checkout/index.html` (locks ETH for 24h on Arbitrum Sepolia) → watch `escrow_listener.py` auto-provision a real `3x-ui` subscription link + QR code + Arbiscan tx link within seconds.
-3. **1:25–2:20 — Real Kleros V2 Dispute:** Run `/dispute 1 <reason>` → bot collects live `3x-ui` health & `usedTraffic` MB evidence → opens a real Kleros V2 case on `KlerosCore` and posts evidence to `EvidenceModule` → show live **[Kleros Case #278](https://v2-testnet.kleros.builders/#/cases/278)**.
-4. **2:20–2:45 — Proof Funds Are Locked:** Run `/resolve 1 release` as operator → show the bot refuses to release disputed funds because **only `KlerosCore.rule()`** can settle them (operator can only voluntarily refund).
-5. **2:45–3:00 — Happy Path & Roadmap:** Show `buyerConfirm()` for instant `$0` Kleros-fee releases when the VPN works, plus the roadmap below.
 
 ## Kleros V2 Arbitrum Sepolia Contracts Used
 
@@ -97,12 +101,14 @@ flowchart LR
 
 ## Future Developments
 
-1. **Autonomous Connectivity Watchdog / Buyer Agent (AI Agent Economy):**  
-   A lightweight AI agent running on a Myanmar user's or journalist's device that monitors connectivity, autonomously pays `ProxyEscrow` to provision backup VPN tunnels when censorship blocks occur, probes service quality, calls `buyerConfirm()` when healthy, and files real Kleros V2 disputes with probe logs when blocked—true agent-to-agent commerce backed by decentralized arbitration.
-2. **Arbitrum One Mainnet + Stablecoin Escrow (USDC/USDT) + Kleros Agentic Commerce Court (`#34`):**  
-   Replace testnet ETH with USDC/USDT on Arbitrum One so Myanmar users pay predictable fiat-pegged prices with minimal gas, and route disputes to Kleros V2's dedicated Agentic Commerce Court.
-3. **Scaling the Free-Tier Pool (Ad / Sponsor / Donation Backed):**  
+1. **Scaling the Free-Tier Pool (Ad / Sponsor / Donation Backed):**  
    Expand the live 100 keys/month (5 GB) pool using clean sponsor banners, community/diaspora donations, or a small percentage of paid escrow revenue—plus Cloudflare Turnstile and a dedicated free-tier inbound.
+2. **Arbitrum One Mainnet + Stablecoin Escrow (USDC/USDT) + Kleros Agentic Commerce Court:**  
+   Replace testnet ETH with USDC/USDT on Arbitrum One so Myanmar users pay predictable fiat-pegged prices with minimal gas, and route disputes to Kleros V2's dedicated Agentic Commerce Court.
+3. **Autonomous Connectivity Watchdog / Buyer Agent:**  
+   A lightweight AI agent running on a Myanmar user's or journalist's device that monitors connectivity, autonomously pays `ProxyEscrow` to provision backup VPN tunnels when censorship blocks occur, probes service quality, calls `buyerConfirm()` when healthy, and files real Kleros V2 disputes with probe logs when blocked—true agent-to-agent commerce backed by decentralized arbitration.
+
+
 
 ## Quickstart
 
