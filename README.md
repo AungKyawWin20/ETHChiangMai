@@ -9,6 +9,7 @@
 - **Live Free 5 GB VPN Portal:** https://sub.phantomlink.online:8443/
 - **Live 1-Click MetaMask Escrow Checkout:** https://sub.phantomlink.online:8443/checkout
 - **Telegram Bot:** https://t.me/jarvis_01201_bot
+- **Pitch Slides (6-slide 16:9 deck):** [slides.html](slides.html)
 - **Kleros V2 Court Case `#278` (LIVE):** https://v2-testnet.kleros.builders/#/cases/278
 - **`ProxyEscrow` (`IArbitrableV2`, Template ID `223`):** [`0x06169EADCce5c802619cbb3B4Bd4cca86498f408`](https://sepolia.arbiscan.io/address/0x06169EADCce5c802619cbb3B4Bd4cca86498f408)
 - **Live Escrow Payment Tx (Order `#1`):** [`0xe9620490...49c2ec`](https://sepolia.arbiscan.io/tx/0xe9620490cbb425e1744c651274514de6a6844a2c7d56aa5ce1bf1fea1f49c2ec)
@@ -87,6 +88,7 @@ Running in parallel with the Telegram bot from the same `3x-ui` backend, the web
 | [`checkout/index.html`](checkout/index.html) | Zero-build MetaMask checkout page with `createOrderForTelegram` and `buyerConfirm` |
 | [`portal_server.py`](portal_server.py) | Starlette/Uvicorn backend serving the free 5 GB VPN portal (100 keys/month cap, hashed-IP limit, QR) and `/checkout` |
 | [`free_portal/index.html`](free_portal/index.html) | Mascot-inspired glassmorphic frontend for claiming free 5 GB keys & upgrading via Telegram |
+| [`slides.html`](slides.html) | 6-slide 16:9 HTML pitch deck for ETHChiangmai 2026 demo day (keyboard navigation + PDF export) |
 
 ## Plan Mapping (Testnet Scale: `10,000 MMK = 0.001 ETH`)
 
