@@ -1,0 +1,8 @@
+httpx>=0.28.1
+mcp>=2.2.0
+py3xui>=0.7.0
+python-dotenv>=1.2.3
+python-telegram-bot>=22.8
+qrcode[pil]>=8.0
+requests>=2.34.2
+web3>=7.0.0

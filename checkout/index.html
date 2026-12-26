@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhantomLink — PayFi VPN Escrow Checkout (Kleros V2)</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b1636;
+      --card: rgba(13, 22, 54, 0.68);
+      --border: rgba(255, 255, 255, 0.24);
+      --text: #f4f8ff;
+      --muted: rgba(235, 244, 255, 0.78);
+      --accent: #14e3d6;
+      --accent-2: #6d4aff;
+      --ok: #34d399;
+      --warn: #ffd95a;
+      --err: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(20, 227, 214, 0.45), transparent 36%),
+        radial-gradient(circle at 86% 20%, rgba(59, 130, 246, 0.5), transparent 40%),
+        radial-gradient(circle at 74% 88%, rgba(109, 74, 255, 0.6), transparent 45%),
+        linear-gradient(135deg, #0b5d85 0%, #1d4ed8 46%, #4c1d95 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 14px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    select, input {
+      width: 100%;
+      background: rgba(8, 13, 25, 0.78);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      outline: none;
+    }
+    select:focus, input:focus {
+      border-color: var(--accent-2);
+    }
+    .summary {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(8, 13, 25, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+    }
+    .row .k { color: var(--muted); }
+    .row .v { font-family: ui-monospace, SFMono-Regular, monospace; text-align: right; word-break: break-all; }
+    .price-big {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-2);
+    }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ok {
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--ok);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .divider {
+      margin: 24px 0 18px;
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .inline-confirm {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .inline-confirm button {
+      margin-top: 0;
+      width: auto;
+      white-space: nowrap;
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+    .status {
+      margin-top: 16px;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: none;
+      word-break: break-word;
+    }
+    .status.show { display: block; }
+    .status.info { background: rgba(91, 140, 255, 0.12); border: 1px solid rgba(91, 140, 255, 0.35); }
+    .status.ok { background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); }
+    .status.err { background: rgba(251, 113, 133, 0.12); border: 1px solid rgba(251, 113, 133, 0.4); }
+    .status a { color: var(--accent-2); }
+    .copy-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .copy-row button {
+      margin-top: 0;
+      padding: 9px 12px;
+      font-size: 13px;
+      width: auto;
+      white-space: nowrap;
+    }
+    .footer {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+      <div class="badge" style="margin-bottom:0;">PhantomLink · Real Kleros V2 Escrow</div>
+      <a href="/" style="color:#ffd95a;font-size:13px;font-weight:600;text-decoration:none;">← Free 5 GB Key Portal</a>
+    </div>
+    <h1>PhantomLink Escrow Checkout</h1>
+    <p class="subtitle">
+      Censorship-resistant VPN access without bank screenshots or blind trust.
+      Your test ETH locks inside <strong>ProxyEscrow</strong> (<code>IArbitrableV2</code>) with a
+      24-hour challenge window backed by live <strong>Kleros V2</strong> disputes on Arbitrum Sepolia.
+    </p>
+
+    <label for="planSelect">Select Plan</label>
+    <select id="planSelect"></select>
+
+    <label for="chatIdInput">Telegram Chat ID (optional for auto-match)</label>
+    <input id="chatIdInput" type="number" placeholder="e.g. 123456789" />
+
+    <label for="contractInput">ProxyEscrow Contract Address</label>
+    <input id="contractInput" type="text" placeholder="0x..." />
+
+    <label for="operatorInput">Operator Wallet Address</label>
+    <input id="operatorInput" type="text" placeholder="0x..." />
+
+    <div class="summary">
+      <div class="row">
+        <span class="k">Wallet</span>
+        <span class="v" id="walletDisplay">Not connected</span>
+      </div>
+      <div class="row">
+        <span class="k">Balance</span>
+        <span class="v" id="balanceDisplay">—</span>
+      </div>
+      <div class="row">
+        <span class="k">Network</span>
+        <span class="v" id="networkDisplay">—</span>
+      </div>
+      <div class="row">
+        <span class="k">Kleros V2 Core</span>
+        <span class="v">0xE844...3479</span>
+      </div>
+      <div class="row">
+        <span class="k">Challenge Window</span>
+        <span class="v">24 hours</span>
+      </div>
+      <div class="row" style="margin-top: 6px; align-items: baseline;">
+        <span class="k">Escrow Amount</span>
+        <span class="v price-big" id="priceDisplay">—</span>
+      </div>
+    </div>
+
+    <button id="connectBtn" class="btn-secondary">Connect MetaMask</button>
+    <button id="payBtn" class="btn-primary" disabled>Pay into Escrow</button>
+
+    <div id="statusBox" class="status"></div>
+
+    <hr class="divider" />
+    <h2>Already Received Your VPN Key?</h2>
+    <p class="subtitle" style="margin-bottom: 8px;">
+      Confirm it works to release the locked ETH immediately to the operator with <strong>$0 Kleros fees</strong>.
+    </p>
+    <div class="inline-confirm">
+      <input id="confirmOrderInput" type="number" min="1" placeholder="Order ID (e.g. 1)" />
+      <button id="confirmBtn" class="btn-ok" type="button" disabled>Confirm VPN Works</button>
+    </div>
+
+    <div class="footer">
+      Testnet demo only · Arbitrum Sepolia Chain ID 421614 (0x66eee)
+    </div>
+  </main>
+
+  <script>
+    const ARB_SEPOLIA_CHAIN_ID_HEX = "0x66eee";
+    const ARB_SEPOLIA_CHAIN_ID_DEC = 421614n;
+    const ARBISCAN_TX_BASE = "https://sepolia.arbiscan.io/tx/";
+
+    const PLANS = [
+      { id: 1, name: "50 GB · 1 device · 30 days", mmk: 3500, eth: "0.00035" },
+      { id: 2, name: "100 GB · 1 device · 30 days", mmk: 6000, eth: "0.0006" },
+      { id: 3, name: "100 GB · 2 devices · 30 days", mmk: 6500, eth: "0.00065" },
+      { id: 4, name: "Unlimited · 1 device · 1 month", mmk: 10000, eth: "0.001" },
+      { id: 5, name: "Unlimited · 2 devices · 1 month", mmk: 17000, eth: "0.0017" },
+      { id: 6, name: "Unlimited · 4 devices · 1 month", mmk: 30000, eth: "0.003" },
+      { id: 7, name: "Unlimited · 1 device · 3 months", mmk: 27000, eth: "0.0027" },
+      { id: 8, name: "Unlimited · 2 devices · 3 months", mmk: 48000, eth: "0.0048" },
+      { id: 9, name: "Unlimited · 4 devices · 3 months", mmk: 85000, eth: "0.0085" }
+    ];
+
+    const ESCROW_ABI = [
+      "function createOrder(address operator, uint8 planId) payable returns (uint256)",
+      "function createOrderForTelegram(address operator, uint8 planId, uint256 telegramChatId) payable returns (uint256)",
+      "function buyerConfirm(uint256 orderId)",
+      "event OrderCreated(uint256 indexed orderId, address indexed buyer, uint256 amount, uint8 planId, uint256 telegramChatId)"
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const planSelect = document.getElementById("planSelect");
+    const chatIdInput = document.getElementById("chatIdInput");
+    const contractInput = document.getElementById("contractInput");
+    const operatorInput = document.getElementById("operatorInput");
+    const walletDisplay = document.getElementById("walletDisplay");
+    const balanceDisplay = document.getElementById("balanceDisplay");
+    const networkDisplay = document.getElementById("networkDisplay");
+    const priceDisplay = document.getElementById("priceDisplay");
+    const connectBtn = document.getElementById("connectBtn");
+    const payBtn = document.getElementById("payBtn");
+    const confirmOrderInput = document.getElementById("confirmOrderInput");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    let provider = null;
+    let signer = null;
+    let userAddress = null;
+
+    function populatePlans() {
+      PLANS.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = String(p.id);
+        opt.textContent = `#${p.id} — ${p.name} (${p.mmk.toLocaleString()} MMK ≈ ${p.eth} ETH)`;
+        planSelect.appendChild(opt);
+      });
+
+      const urlPlan = params.get("planId");
+      if (urlPlan && PLANS.some(p => String(p.id) === urlPlan)) {
+        planSelect.value = urlPlan;
+      }
+      if (params.get("chatId")) chatIdInput.value = params.get("chatId");
+      if (params.get("contract")) contractInput.value = params.get("contract");
+      if (params.get("operator")) operatorInput.value = params.get("operator");
+      updatePriceDisplay();
+    }
+
+    function selectedPlan() {
+      return PLANS.find(p => String(p.id) === planSelect.value) || PLANS[0];
+    }
+
+    function updatePriceDisplay() {
+      const p = selectedPlan();
+      priceDisplay.textContent = `${p.eth} ETH (${p.mmk.toLocaleString()} MMK)`;
+    }
+
+    function setStatus(html, kind = "info") {
+      statusBox.className = `status show ${kind}`;
+      statusBox.innerHTML = html;
+    }
+
+    async function ensureArbitrumSepolia() {
+      const rpcParam = params.get("rpc") || "https://sepolia-rollup.arbitrum.io/rpc";
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: ARB_SEPOLIA_CHAIN_ID_HEX }]
+        });
+      } catch (err) {
+        if (err && err.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [{
+              chainId: ARB_SEPOLIA_CHAIN_ID_HEX,
+              chainName: "Arbitrum Sepolia",
+              nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+              rpcUrls: [rpcParam],
+              blockExplorerUrls: ["https://sepolia.arbiscan.io"]
+            }]
+          });
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    async function refreshWalletInfo() {
+      if (!provider || !userAddress) return;
+      const network = await provider.getNetwork();
+      const bal = await provider.getBalance(userAddress);
+      walletDisplay.textContent = `${userAddress.slice(0, 6)}...${userAddress.slice(-4)}`;
+      balanceDisplay.textContent = `${Number(ethers.formatEther(bal)).toFixed(5)} ETH`;
+      networkDisplay.textContent = network.chainId === ARB_SEPOLIA_CHAIN_ID_DEC
+        ? "Arbitrum Sepolia (421614)"
+        : `Chain ${network.chainId}`;
+      payBtn.disabled = false;
+      confirmBtn.disabled = false;
+    }
+
+    async function connectWallet() {
+      if (!window.ethereum) {
+        setStatus("MetaMask was not detected. Please install the MetaMask browser extension.", "err");
+        return;
+      }
+      try {
+        setStatus("Connecting MetaMask and switching to Arbitrum Sepolia...", "info");
+        await window.ethereum.request({ method: "eth_requestAccounts" });
+        await ensureArbitrumSepolia();
+        provider = new ethers.BrowserProvider(window.ethereum);
+        signer = await provider.getSigner();
+        userAddress = await signer.getAddress();
+        await refreshWalletInfo();
+        connectBtn.textContent = "Wallet Connected";
+        setStatus("Ready! Click <strong>Pay into Escrow</strong> or confirm a delivered order below.", "ok");
+      } catch (err) {
+        setStatus(`Connection failed: ${err.shortMessage || err.message}`, "err");
+      }
+    }
+
+    async function payIntoEscrow() {
+      const contractAddr = contractInput.value.trim();
+      const operatorAddr = operatorInput.value.trim();
+      const chatIdRaw = chatIdInput.value.trim();
+      const plan = selectedPlan();
+
+      if (!ethers.isAddress(contractAddr)) {
+        setStatus("Please enter a valid ProxyEscrow contract address.", "err");
+        return;
+      }
+      if (!ethers.isAddress(operatorAddr)) {
+        setStatus("Please enter a valid Operator wallet address.", "err");
+        return;
+      }
+
+      try {
+        payBtn.disabled = true;
+        await ensureArbitrumSepolia();
+        provider = new ethers.BrowserProvider(window.ethereum);
+        signer = await provider.getSigner();
+        await refreshWalletInfo();
+
+        const contract = new ethers.Contract(contractAddr, ESCROW_ABI, signer);
+        const value = ethers.parseEther(plan.eth);
+        const chatId = chatIdRaw ? BigInt(chatIdRaw) : 0n;
+
+        setStatus("Please confirm the transaction in MetaMask...", "info");
+        const tx = chatId > 0n
+          ? await contract.createOrderForTelegram(operatorAddr, plan.id, chatId, { value })
+          : await contract.createOrder(operatorAddr, plan.id, { value });
+
+        setStatus(
+          `Transaction submitted! Waiting for confirmation...<br/>` +
+          `<a href="${ARBISCAN_TX_BASE}${tx.hash}" target="_blank" rel="noreferrer">${tx.hash}</a>`,
+          "info"
+        );
+
+        const receipt = await tx.wait();
+        let orderId = null;
+        const iface = new ethers.Interface(ESCROW_ABI);
+        for (const log of receipt.logs) {
+          if (log.address.toLowerCase() !== contractAddr.toLowerCase()) continue;
+          try {
+            const parsed = iface.parseLog(log);
+            if (parsed && parsed.name === "OrderCreated") {
+              orderId = parsed.args.orderId.toString();
+              break;
+            }
+          } catch (_) {}
+        }
+
+        if (orderId) confirmOrderInput.value = orderId;
+        const claimCmd = orderId ? `/claim ${orderId}` : `/link ${tx.hash}`;
+        setStatus(
+          `<strong>Payment locked in escrow (24h challenge window started)!</strong><br/>` +
+          (orderId ? `On-chain Order ID: <strong>#${orderId}</strong><br/>` : "") +
+          `Explorer: <a href="${ARBISCAN_TX_BASE}${tx.hash}" target="_blank" rel="noreferrer">View on Arbiscan</a><br/>` +
+          `Your VPN key will be auto-provisioned in Telegram shortly.<br/>` +
+          `Fallback command:` +
+          `<div class="copy-row">` +
+          `<input id="claimField" type="text" readonly value="${claimCmd}" />` +
+          `<button class="btn-secondary" id="copyBtn" type="button">Copy</button>` +
+          `</div>`,
+          "ok"
+        );
+        const copyBtn = document.getElementById("copyBtn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(claimCmd);
+            copyBtn.textContent = "Copied!";
+          });
+        }
+        await refreshWalletInfo();
+      } catch (err) {
+        setStatus(`Payment failed: ${err.shortMessage || err.message}`, "err");
+      } finally {
+        payBtn.disabled = false;
+      }
+    }
+
+    async function confirmOrderWorks() {
+      const contractAddr = contractInput.value.trim();
+      const orderIdRaw = confirmOrderInput.value.trim();
+      if (!ethers.isAddress(contractAddr)) {
+        setStatus("Please enter a valid ProxyEscrow contract address.", "err");
+        return;
+      }
+      if (!orderIdRaw || Number(orderIdRaw) < 1) {
+        setStatus("Please enter a valid numeric Order ID to confirm.", "err");
+        return;
+      }
+      try {
+        confirmBtn.disabled = true;
+        await ensureArbitrumSepolia();
+        provider = new ethers.BrowserProvider(window.ethereum);
+        signer = await provider.getSigner();
+        const contract = new ethers.Contract(contractAddr, ESCROW_ABI, signer);
+        setStatus(`Confirming Order #${orderIdRaw} in MetaMask...`, "info");
+        const tx = await contract.buyerConfirm(BigInt(orderIdRaw));
+        await tx.wait();
+        setStatus(
+          `<strong>Order #${orderIdRaw} confirmed!</strong> Escrowed ETH released immediately to operator with $0 Kleros fees.<br/>` +
+          `<a href="${ARBISCAN_TX_BASE}${tx.hash}" target="_blank" rel="noreferrer">View on Arbiscan</a>`,
+          "ok"
+        );
+        await refreshWalletInfo();
+      } catch (err) {
+        setStatus(`Confirm failed: ${err.shortMessage || err.message}`, "err");
+      } finally {
+        confirmBtn.disabled = false;
+      }
+    }
+
+    planSelect.addEventListener("change", updatePriceDisplay);
+    connectBtn.addEventListener("click", connectWallet);
+    payBtn.addEventListener("click", payIntoEscrow);
+    confirmBtn.addEventListener("click", confirmOrderWorks);
+    populatePlans();
+
+    // Auto-fill deployed contract & operator when served by portal_server.py
+    (async () => {
+      if (contractInput.value.trim() && operatorInput.value.trim()) return;
+      try {
+        const res = await fetch("/api/quota", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!contractInput.value.trim() && data.contract_address) {
+          contractInput.value = data.contract_address;
+        }
+        if (!operatorInput.value.trim() && data.operator_address) {
+          operatorInput.value = data.operator_address;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
