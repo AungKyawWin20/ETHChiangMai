@@ -4,8 +4,11 @@
 > Main Track: **PayFi & RWA** · Stackable Track: **Kleros: Build the AI Economy**  
 > Network: **Arbitrum Sepolia** (`421614` / `0x66eee`)
 
-## Live On-Chain Proof (Arbitrum Sepolia)
+## Live Demo & On-Chain Proof (Arbitrum Sepolia)
 
+- **Live Free 5 GB VPN Portal:** https://sub.phantomlink.online:8443/
+- **Live 1-Click MetaMask Escrow Checkout:** https://sub.phantomlink.online:8443/checkout
+- **Telegram Bot:** https://t.me/jarvis_01201_bot
 - **Kleros V2 Court Case `#278` (LIVE):** https://v2-testnet.kleros.builders/#/cases/278
 - **`ProxyEscrow` (`IArbitrableV2`, Template ID `223`):** [`0x06169EADCce5c802619cbb3B4Bd4cca86498f408`](https://sepolia.arbiscan.io/address/0x06169EADCce5c802619cbb3B4Bd4cca86498f408)
 - **Live Escrow Payment Tx (Order `#1`):** [`0xe9620490...49c2ec`](https://sepolia.arbiscan.io/tx/0xe9620490cbb425e1744c651274514de6a6844a2c7d56aa5ce1bf1fea1f49c2ec)
@@ -46,8 +49,8 @@ flowchart LR
 
 Running in parallel with the Telegram bot from the same `3x-ui` backend, the web portal makes access immediate whether or not a user starts in Telegram or even has a crypto wallet:
 
-- **Free 5 GB Community Tier (`/`):** Anyone can claim a **5 GB · 7-day · 1-device** VPN key with no signup, no wallet, and no bank screenshots. The portal enforces a **100 keys/month** global pool (`500 GB/month` cap) with a live quota meter, a stateless signed math human check, and salted monthly SHA-256 IP hashing (no raw IPs stored). Keys return immediately with a 1-click **Copy Link** button and **QR code** ready for Happ, v2rayNG, or Hiddify.
-- **Direct Paid Web Ordering (`/checkout`):** Ordering is also available directly on the website for all 9 plans. The page auto-switches (or adds) **Arbitrum Sepolia (`421614`)** in MetaMask, auto-populates the deployed `ProxyEscrow` and operator addresses from `/api/quota`, supports both `createOrderForTelegram` (auto-delivered to Telegram) and standalone `createOrder` (claimable anytime via `/claim <order_id>` or `/link <tx_hash>`), and includes a **Confirm VPN Works (`buyerConfirm`)** panel for instant `$0` Kleros-fee settlement.
+- **Free 5 GB Community Tier ([`/`](https://sub.phantomlink.online:8443/)):** Anyone can claim a **5 GB · 7-day · 1-device** VPN key with no signup, no wallet, and no bank screenshots. The portal enforces a **100 keys/month** global pool (`500 GB/month` cap) with a live quota meter, a stateless signed math human check, and salted monthly SHA-256 IP hashing (no raw IPs stored). Keys return immediately with a 1-click **Copy Link** button and **QR code** ready for Happ, v2rayNG, or Hiddify.
+- **Direct Paid Web Ordering ([`/checkout`](https://sub.phantomlink.online:8443/checkout)):** Ordering is also available directly on the website for all 9 plans. The page auto-switches (or adds) **Arbitrum Sepolia (`421614`)** in MetaMask, auto-populates the deployed `ProxyEscrow` and operator addresses from `/api/quota`, supports both `createOrderForTelegram` (auto-delivered to Telegram) and standalone `createOrder` (claimable anytime via `/claim <order_id>` or `/link <tx_hash>`), and includes a **Confirm VPN Works (`buyerConfirm`)** panel for instant `$0` Kleros-fee settlement.
 - **Parallel Telegram Experience:** Seamless handoff to [`@jarvis_01201_bot`](https://t.me/jarvis_01201_bot) (*"Get More Data Plans via Telegram"*) for English/Burmese plan selection, `/myorders`, `/claim`, `/link`, and `/dispute`.
 
 ## Pre-Hackathon vs. Built During ETHChiangmai 2026
