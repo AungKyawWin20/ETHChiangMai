@@ -380,18 +380,25 @@
     }
 
     @page {
-      size: 1280px 720px landscape;
+      size: 1280px 720px;
       margin: 0;
     }
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       html, body {
+        margin: 0;
+        padding: 0;
+        width: 1280px;
         overflow: visible;
         height: auto;
         background: #0b527a;
       }
       .deck {
         display: block;
-        width: auto;
+        width: 1280px;
         height: auto;
         background: none;
       }
@@ -399,6 +406,9 @@
         position: relative;
         width: 1280px;
         height: 720px;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
         border-radius: 0;
         opacity: 1 !important;
         transform: none !important;
@@ -409,6 +419,10 @@
           radial-gradient(circle at 10% 12%, rgba(20, 227, 214, 0.45), transparent 36%),
           radial-gradient(circle at 88% 18%, rgba(59, 130, 246, 0.5), transparent 40%),
           linear-gradient(135deg, #0b527a 0%, #1d4ed8 46%, #4c1d95 100%);
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
       .controls, .sparkles { display: none !important; }
     }
