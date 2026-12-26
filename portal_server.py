@@ -46,7 +46,7 @@ FREE_PORTAL_DIR = BASE_DIR / "free_portal"
 ASSETS_DIR = FREE_PORTAL_DIR / "assets"
 CHECKOUT_HTML = BASE_DIR / "checkout" / "index.html"
 
-DEFAULT_KLEROS_CASE_URL = "https://v2-testnet.kleros.builders/#/cases/278"
+DEFAULT_KLEROS_COURT_URL = "https://v2-testnet.kleros.builders"
 CHALLENGE_TTL_SECONDS = 600
 PROCESS_SECRET = os.getenv("PORTAL_CHALLENGE_SECRET", "").strip() or secrets.token_hex(32)
 
@@ -65,7 +65,7 @@ def _cfg() -> dict[str, Any]:
         "kleros_core": os.getenv(
             "KLEROS_CORE_ADDRESS", "0xE8442307d36e9bf6aB27F1A009F95CE8E11C3479"
         ).strip(),
-        "kleros_case_url": os.getenv("KLEROS_DEMO_CASE_URL", DEFAULT_KLEROS_CASE_URL).strip(),
+        "kleros_court_url": os.getenv("KLEROS_COURT_URL", DEFAULT_KLEROS_COURT_URL).strip(),
     }
 
 
@@ -272,7 +272,7 @@ async def api_quota(_: Request):
             "contract_address": cfg["contract_address"],
             "operator_address": cfg["operator_address"],
             "kleros_core": cfg["kleros_core"],
-            "kleros_case_url": cfg["kleros_case_url"],
+            "kleros_court_url": cfg["kleros_court_url"],
         }
     )
 

@@ -491,7 +491,7 @@
       <nav>
         <a href="#claim">Free 5 GB Key</a>
         <a href="/checkout">Escrow Checkout</a>
-        <a id="navKlerosLink" href="https://v2-testnet.kleros.builders/#/cases/278" target="_blank" rel="noreferrer">Kleros Case #278</a>
+        <a id="navKlerosLink" href="https://v2-testnet.kleros.builders" target="_blank" rel="noreferrer">Kleros V2 Arbitration</a>
       </nav>
     </header>
 
@@ -594,7 +594,7 @@
         </div>
 
         <div class="mini-links">
-          <a id="klerosCaseLink" href="https://v2-testnet.kleros.builders/#/cases/278" target="_blank" rel="noreferrer">Live Kleros Case #278 ↗</a>
+          <a id="klerosCaseLink" href="https://v2-testnet.kleros.builders" target="_blank" rel="noreferrer">Kleros V2 Court ↗</a>
           <a id="arbiscanLink" href="https://sepolia.arbiscan.io/address/0x06169EADCce5c802619cbb3B4Bd4cca86498f408" target="_blank" rel="noreferrer">ProxyEscrow Contract ↗</a>
         </div>
       </aside>
@@ -651,9 +651,9 @@
 
       if (data.brand) brandNameEl.textContent = data.brand;
       if (data.bot_username) tgBtn.href = `https://t.me/${data.bot_username}`;
-      if (data.kleros_case_url) {
-        klerosCaseLink.href = data.kleros_case_url;
-        navKlerosLink.href = data.kleros_case_url;
+      if (data.kleros_court_url) {
+        klerosCaseLink.href = data.kleros_court_url;
+        navKlerosLink.href = data.kleros_court_url;
       }
       if (data.contract_address) {
         arbiscanLink.href = `https://sepolia.arbiscan.io/address/${data.contract_address}`;
