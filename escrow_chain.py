@@ -25,7 +25,7 @@ def _import_web3():
         from web3 import Web3
     except ImportError as exc:
         raise RuntimeError(
-            "web3 is not installed. Run: pip install -r requirements-escrow.txt"
+            "web3 is not installed. Run: pip install -r requirements.txt"
         ) from exc
     return Web3, Account
 

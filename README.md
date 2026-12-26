@@ -80,8 +80,6 @@ flowchart LR
 | [`checkout/index.html`](checkout/index.html) | Zero-build MetaMask checkout page with `createOrderForTelegram` and `buyerConfirm` |
 | [`portal_server.py`](portal_server.py) | Starlette/Uvicorn backend serving the free 5 GB VPN portal (100 keys/month cap, hashed-IP limit, QR) and `/checkout` |
 | [`free_portal/index.html`](free_portal/index.html) | Mascot-inspired glassmorphic frontend for claiming free 5 GB keys & upgrading via Telegram |
-| [`serve_checkout.py`](serve_checkout.py) | Local HTTP server for demoing `checkout/index.html` on `http://localhost:8765` |
-| [`CRYPTO_SETUP_GUIDE.md`](CRYPTO_SETUP_GUIDE.md) | Step-by-step beginner guide (MetaMask → faucet → zero-arg Remix deploy) |
 
 ## Plan Mapping (Testnet Scale: `10,000 MMK = 0.001 ETH`)
 
@@ -119,8 +117,8 @@ python3 bot.py
 # Window 2: Arbitrum Sepolia escrow event listener
 python3 escrow_listener.py
 
-# Window 3 (optional local demo): 1-click MetaMask checkout page
-python3 serve_checkout.py
+# Window 3: Free 5 GB VPN portal (/) & 1-click MetaMask checkout (/checkout)
+uvicorn portal_server:app --host 127.0.0.1 --port 8787
 ```
 
 ## Security Notes
